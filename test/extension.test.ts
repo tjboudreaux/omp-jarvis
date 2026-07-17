@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ExtensionAPI, ExtensionCommandContext } from "@oh-my-pi/pi-coding-agent";
 import voiceExtension from "../src/extension.ts";
 
@@ -72,6 +75,8 @@ describe("voiceExtension factory", () => {
 		const cmd = m.commands.get("voice");
 		const all = cmd?.getArgumentCompletions?.("") ?? [];
 		expect(all.map((a) => a.value)).toContain("on");
+		expect(all.map((a) => a.value)).toContain("keytest");
+		expect(all.map((a) => a.value)).toContain("reload");
 		const mo = cmd?.getArgumentCompletions?.("mo") ?? [];
 		expect(mo.map((a) => a.value)).toEqual(["mode", "model"]);
 	});
@@ -92,5 +97,31 @@ describe("voiceExtension factory", () => {
 		const bad = mockCtx();
 		await cmd?.handler("mode sideways", bad.ctx);
 		expect(bad.notes.some((n) => n.includes("Usage: /voice mode"))).toBe(true);
+	});
+
+	test("/voice reload re-reads config from cwd, applies it, and notifies — without touching audio/network", async () => {
+		const m = mockApi();
+		voiceExtension(m.api);
+		const cmd = m.commands.get("voice");
+
+		// Isolated project cwd with its own voice.json — proves the real
+		// loadVoiceConfig round-trip, not a mocked stand-in.
+		const dir = mkdtempSync(join(tmpdir(), "voice-reload-test-"));
+		mkdirSync(join(dir, ".omp"), { recursive: true });
+		writeFileSync(join(dir, ".omp", "voice.json"), JSON.stringify({ mode: "ptt", model: "gpt-realtime-2.1" }));
+		try {
+			const notes: string[] = [];
+			const ctx = {
+				cwd: dir,
+				ui: { notify: (n: string) => notes.push(n), setWidget: () => {}, setStatus: () => {} },
+			} as unknown as ExtensionCommandContext;
+
+			await cmd?.handler("reload", ctx);
+
+			expect(notes.some((n) => n.includes("reloaded"))).toBe(true);
+			expect(notes.some((n) => n.includes("ptt") && n.includes("gpt-realtime-2.1"))).toBe(true);
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 });

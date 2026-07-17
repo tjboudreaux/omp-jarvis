@@ -179,30 +179,37 @@ Automated (run `bun test` + `bun run check:types`):
   rejection; playback truncation clock (snapshot-before-flush, drain window).
 - Realtime protocol builders (GA `session.audio.*` shape, truncate rounding).
 - Delegation bridge (delegate/amend/stop/status, throttled narration, faithful
-  relay), stop-word matcher, config precedence/validation, PTT hold/toggle.
+  relay), stop-word matcher, config precedence/validation, PTT hold/toggle,
+  cross-session lock, and `/voice reload` (re-reads config live; stops and
+  restarts an active session exactly once, leaves an off session untouched).
 - Widget renderers (`statusBadge`/`renderVoicePanel`): transport-state honesty
   (coding appended, never substituted), PTT idle-vs-recording distinction,
   badge/panel de-duplication, and display-width truncation via pi-tui's
   `truncateToWidth` (ASCII, CJK, ZWJ emoji, flags, keycaps). These assert the returned strings — **source-string
   snapshots, not a live terminal render.**
-- **Real omp loader**: the extension loads via `loadExtensions()` with zero
-  errors and registers `/voice`.
-- Playback backend spawn smoke (macOS ffmpeg audiotoolbox accepts PCM, stays
-  alive).
+- **Real omp loader**: `loadExtensions()` (omp's actual extension loader, not
+  a mocked `ExtensionAPI`) loads `src/extension.ts` with zero errors and
+  registers `/voice`.
 
-Requires manual verification (needs a mic, speakers/headphones, an API key, and
-a human voice — cannot be automated here):
+Requires manual verification (needs real audio hardware, a mic, speakers/
+headphones, an API key, and a human voice — deliberately not part of the
+committed automated suite, since gating CI on real audio devices is fragile
+and non-portable):
 
-1. Symlink into a scratch repo's `.omp/extensions/`, `export OPENAI_API_KEY=…`, run `omp`.
-2. `/voice on` → status/widget show `listening`; only one voice speaks.
-3. Non-coding: "what can you do?" → short spoken reply.
-4. Barge-in (**headphones**): talk over the reply → voice cuts <~200 ms; then ask
+1. **Playback backend spawn** (per platform): confirm the resolved device
+   command (e.g. macOS `ffmpeg -f audiotoolbox`) actually spawns, accepts
+   piped PCM, and stays alive — `src/audio/devices.ts` selection is unit
+   tested, but opening the real audio device is not.
+2. Symlink into a scratch repo's `.omp/extensions/`, `export OPENAI_API_KEY=…`, run `omp`.
+3. `/voice on` → status/widget show `listening`; only one voice speaks.
+4. Non-coding: "what can you do?" → short spoken reply.
+5. Barge-in (**headphones**): talk over the reply → voice cuts <~200 ms; then ask
    "what did you just say?" → it reflects only what you actually heard.
-5. Coding: "create hello.txt with 'hi from voice'" → tool cards run, file appears
+6. Coding: "create hello.txt with 'hi from voice'" → tool cards run, file appears
    (`cat hello.txt`), result spoken. Say "stop" mid-task → the omp turn aborts.
-6. `/voice mode ptt` → hold (Kitty) / toggle (non-Kitty) captures a turn; on open
+7. `/voice mode ptt` → hold (Kitty) / toggle (non-Kitty) captures a turn; on open
    speakers it interrupts playback cleanly.
-7. `/voice off` → no orphan `sox`/`ffmpeg`/`paplay` processes; widget cleared.
+8. `/voice off` → no orphan `sox`/`ffmpeg`/`paplay` processes; widget cleared.
 
 ## Design review (TUI widget)
 
