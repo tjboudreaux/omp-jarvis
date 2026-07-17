@@ -1,5 +1,9 @@
 # @oh-my-pi/voice-extension
 
+[![Ready Agent 1](https://github.com/tjboudreaux/omp-jarvis/actions/workflows/readiness.yml/badge.svg)](https://github.com/tjboudreaux/omp-jarvis/actions/workflows/readiness.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Bun](https://img.shields.io/badge/runtime-bun-fbf0df.svg)](https://bun.sh)
+
 Conversational **speech-to-speech** for [omp](https://omp.sh). Talk to the omp
 coding agent and hear natural spoken replies, with instant barge-in — while omp's
 full coding brain (its own model + tools, LSP, subagents) does the real work.
@@ -8,6 +12,14 @@ The OpenAI Realtime model is the **conversational host + supervisor**: it chats
 directly and, for any real engineering, calls a bridge tool that drives omp's
 agent loop, narrates progress, and relays the result faithfully. It never codes
 itself.
+
+**Contents:** [Requirements](#requirements) · [Install](#install) ·
+[Usage](#usage) · [Configuration](#configuration) ·
+[Voice and omp's plan/do modes](#voice-and-omps-plando-modes) ·
+[Barge-in & echo](#barge-in--echo-read-this) ·
+[Verification status](#verification-status) ·
+[Design review](#design-review-tui-widget) ·
+[Contributing](#contributing) · [License](#license)
 
 ## Requirements
 
@@ -20,13 +32,13 @@ itself.
 
 ## Install
 
-Local (per project or user):
-
 ```sh
-# clone/copy this package, then symlink it into an omp extensions dir:
-ln -s /path/to/voice-extension ~/.omp/agent/extensions/voice
+git clone https://github.com/tjboudreaux/omp-jarvis.git
+cd omp-jarvis && bun install
+# symlink into an omp extensions dir:
+ln -s "$(pwd)" ~/.omp/agent/extensions/voice
 # or project-scoped:
-ln -s /path/to/voice-extension <your-repo>/.omp/extensions/voice
+ln -s "$(pwd)" <your-repo>/.omp/extensions/voice
 ```
 
 Then in omp run `/reload-plugins` (or restart). You should see the **Voice**
@@ -230,6 +242,14 @@ fixed and are test-locked.
   redraw) is part of the manual protocol above — the automated widget tests
   assert the produced strings, not a live TUI paint.
 
+## Contributing
+
+Issues and PRs welcome — see [AGENTS.md](AGENTS.md) for the architecture,
+conventions, and build/test/security expectations agents (and humans) are
+held to in this repo, and [SECURITY.md](SECURITY.md) to report a
+vulnerability privately. `.github/` has issue/PR templates; CI
+([Ready Agent 1](.github/workflows/readiness.yml)) runs on every push and PR.
+
 ## License
 
-MIT.
+[MIT](LICENSE) © 2026 Travis Boudreaux
