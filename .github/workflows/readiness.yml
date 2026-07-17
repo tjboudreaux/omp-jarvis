@@ -15,7 +15,7 @@ jobs:
   readiness:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # min-level pinned to 2 (not the 3 this repo locally verifies): the
       # ready-agent-1@v1 action bundles an engine snapshot that predates the
       # detect.project_type pin in .agents/readiness/config.json — without
