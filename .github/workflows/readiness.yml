@@ -16,9 +16,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # min-level pinned to 2 (not the 3 this repo locally verifies): the
+      # ready-agent-1@v1 action bundles an engine snapshot that predates the
+      # detect.project_type pin in .agents/readiness/config.json — without
+      # it, several criteria that pin unblocks read as unknown/undetermined
+      # here. Raise this once ready-agent-1 tags a release with that feature.
       - uses: tjboudreaux/ready-agent-1/ci@v1
         with:
-          min-level: "3"
+          min-level: "2"
           formats: "markdown,junit,sarif,github"
         env:
           GH_TOKEN: ${{ github.token }}
