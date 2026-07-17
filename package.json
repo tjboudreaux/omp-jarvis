@@ -3,11 +3,10 @@
   "name": "@oh-my-pi/voice-extension",
   "version": "0.4.5",
   "description": "Conversational speech-to-speech voice agent for omp \u2014 realtime host + supervisor over the coding agent.",
-  "homepage": "https://github.com/tjboudreaux/omp-jarvis/tree/main/voice-extension#readme",
+  "homepage": "https://github.com/tjboudreaux/omp-jarvis#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tjboudreaux/omp-jarvis.git",
-    "directory": "voice-extension"
+    "url": "git+https://github.com/tjboudreaux/omp-jarvis.git"
   },
   "bugs": {
     "url": "https://github.com/tjboudreaux/omp-jarvis/issues"
